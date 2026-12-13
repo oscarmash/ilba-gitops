@@ -1,0 +1,66 @@
+cat > values.yaml <<'EOF'
+openshift:
+  enabled: true
+
+crds:
+  install: true
+  keep: true
+
+createClusterRoles: true
+
+global:
+  domain: argocd.172.26.0.12.nip.io
+
+  nodeSelector:
+    kubernetes.io/os: linux
+    node-role.kubernetes.io/infra: ""
+
+  tolerations: []
+
+configs:
+  cm:
+    admin.enabled: "true"
+    url: https://argocd.172.26.0.12.nip.io
+
+  params:
+    server.insecure: "true"
+
+controller:
+  replicas: 1
+
+server:
+  replicas: 1
+
+  ingress:
+    enabled: false
+
+  route:
+    enabled: true
+    hostname: argocd.172.26.0.12.nip.io
+    termination_type: edge
+    termination_policy: Redirect
+
+repoServer:
+  replicas: 1
+
+applicationSet:
+  replicas: 1
+
+redis:
+  enabled: true
+
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: null
+    seccompProfile:
+      type: RuntimeDefault
+
+redis-ha:
+  enabled: false
+
+dex:
+  enabled: false
+
+notifications:
+  enabled: false
+EOF
