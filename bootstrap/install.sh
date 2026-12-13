@@ -49,3 +49,8 @@ echo "========================================"
 oc -n "${NAMESPACE}" get pods -o wide
 
 oc -n "${NAMESPACE}" get route
+
+# Configure GitOps repository
+oc apply -f "${SCRIPT_DIR}/repository.yaml"
+
+
