@@ -12,9 +12,13 @@ spec:
       namespace: openshift-machine-config-operator
     - server: https://kubernetes.default.svc
       namespace: openshift-ingress-operator
+    - server: https://kubernetes.default.svc
+      namespace: openshift-monitoring
   clusterResourceWhitelist:
     - group: machineconfiguration.openshift.io
       kind: MachineConfigPool
   namespaceResourceWhitelist:
     - group: operator.openshift.io
       kind: IngressController
+    - group: ""
+      kind: ConfigMap
