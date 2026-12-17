@@ -1,0 +1,16 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: ilba-root
+  namespace: ilba-argocd
+spec:
+  description: ILBA GitOps Root Project
+  sourceRepos:
+    - https://github.com/oscarmash/ilba-gitops.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: ilba-argocd
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: argoproj.io
+      kind: Application

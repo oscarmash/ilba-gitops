@@ -38,19 +38,16 @@ helm upgrade --install "${RELEASE_NAME}" argo/argo-cd \
   --wait \
   --timeout 10m
 
-# Create OKD ConsoleLink
-oc apply -f "${SCRIPT_DIR}/argocd-console-link.yaml"
-
 echo "========================================"
 echo " ArgoCD installation completed"
 echo "========================================"
 
-# Show resources
 oc -n "${NAMESPACE}" get pods -o wide
-
 oc -n "${NAMESPACE}" get route
 
-# Configure GitOps repository
-oc apply -f "${SCRIPT_DIR}/repository.yaml"
+echo "========================================"
+echo " Apply cluster manifests"
+echo "========================================"
 
-
+oc apply -f "${SCRIPT_DIR}/argocd-repository-github.yaml"
+oc apply -f "${SCRIPT_DIR}/argocd-console-link.yaml"

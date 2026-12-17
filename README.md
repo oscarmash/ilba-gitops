@@ -10,6 +10,10 @@ Carpetas:
 [root@bastion bootstrap]# ./install.sh
 ```
 
+```
+[root@bastion ilba-gitops]# oc apply -f root/01-projects/ilba-root.yaml
+```
+
 # Comando git:
 
 ```
