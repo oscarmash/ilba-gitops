@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ilba-cluster-machineconfigpools
+  namespace: ilba-argocd
+spec:
+  project: ilba-cluster
+  source:
+    repoURL: https://github.com/oscarmash/ilba-gitops.git
+    targetRevision: main
+    path: root/cluster/manifests/machineconfigpools
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: openshift-machine-config-operator
+  ignoreDifferences:
+    - group: machineconfiguration.openshift.io
+      kind: MachineConfigPool
+      jsonPointers:
+        - /spec/configuration
