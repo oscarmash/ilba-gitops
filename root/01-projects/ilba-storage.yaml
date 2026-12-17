@@ -20,6 +20,8 @@ spec:
       kind: CustomResourceDefinition
     - group: security.openshift.io
       kind: SecurityContextConstraints
+    - group: storage.k8s.io
+      kind: StorageClass
   namespaceResourceWhitelist:
     - group: ""
       kind: ConfigMap
@@ -33,3 +35,15 @@ spec:
       kind: Role
     - group: rbac.authorization.k8s.io
       kind: RoleBinding
+    - group: ceph.rook.io
+      kind: CephCluster
+    - group: ceph.rook.io
+      kind: CephBlockPool
+    - group: ceph.rook.io
+      kind: CephFilesystem
+    - group: ceph.rook.io
+      kind: CephFilesystemSubVolumeGroup
+    - group: ceph.rook.io
+      kind: CephObjectStore
+    - group: monitoring.coreos.com
+      kind: PrometheusRule

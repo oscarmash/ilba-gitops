@@ -1,0 +1,194 @@
+cephBlockPools:
+- name: ceph-blockpool
+  spec:
+    failureDomain: host
+    replicated:
+      size: 2
+  storageClass:
+    allowVolumeExpansion: true
+    enabled: true
+    isDefault: true
+    name: rook-ceph-block
+    parameters:
+      csi.storage.k8s.io/controller-expand-secret-name: rook-csi-rbd-provisioner
+      csi.storage.k8s.io/controller-expand-secret-namespace: rook-ceph
+      csi.storage.k8s.io/fstype: ext4
+      csi.storage.k8s.io/node-stage-secret-name: rook-csi-rbd-node
+      csi.storage.k8s.io/node-stage-secret-namespace: rook-ceph
+      csi.storage.k8s.io/provisioner-secret-name: rook-csi-rbd-provisioner
+      csi.storage.k8s.io/provisioner-secret-namespace: rook-ceph
+      imageFeatures: layering
+      imageFormat: "2"
+    reclaimPolicy: Delete
+cephClusterSpec:
+  cephVersion:
+    allowUnsupported: false
+    image: quay.io/ceph/ceph:v20.2.1
+  dashboard:
+    enabled: true
+    ssl: false
+  dataDirHostPath: /var/lib/rook
+  mgr:
+    allowMultiplePerNode: false
+    count: 2
+    modules:
+    - enabled: true
+      name: pg_autoscaler
+    - enabled: false
+      name: prometheus
+  mon:
+    allowMultiplePerNode: false
+    count: 3
+  placement:
+    all:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+          - matchExpressions:
+            - key: node-role.kubernetes.io/storage
+              operator: Exists
+      tolerations:
+      - effect: NoSchedule
+        key: node-role.kubernetes.io/storage
+        operator: Exists
+      - effect: NoSchedule
+        key: node.ocs.openshift.io/storage
+        operator: Exists
+  resources:
+    crashcollector:
+      requests:
+        cpu: 50m
+        memory: 60Mi
+    exporter:
+      requests:
+        cpu: 50m
+        memory: 50Mi
+    mgr:
+      requests:
+        cpu: 100m
+        memory: 512Mi
+    mon:
+      requests:
+        cpu: 100m
+        memory: 512Mi
+    osd:
+      requests:
+        cpu: 250m
+        memory: 2Gi
+  storage:
+    nodes:
+    - devices:
+      - name: sda
+      name: storage01.ilba.cat
+    - devices:
+      - name: sda
+      name: storage02.ilba.cat
+    - devices:
+      - name: sda
+      name: storage03.ilba.cat
+    useAllDevices: false
+    useAllNodes: false
+cephFileSystems:
+- name: ceph-filesystem
+  spec:
+    dataPools:
+    - failureDomain: host
+      name: data0
+      replicated:
+        size: 2
+    metadataPool:
+      replicated:
+        size: 2
+    metadataServer:
+      activeCount: 1
+      activeStandby: true
+      placement:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: node-role.kubernetes.io/storage
+                operator: Exists
+        tolerations:
+        - effect: NoSchedule
+          key: node-role.kubernetes.io/storage
+          operator: Exists
+        - effect: NoSchedule
+          key: node.ocs.openshift.io/storage
+          operator: Exists
+  storageClass:
+    allowVolumeExpansion: true
+    enabled: true
+    isDefault: false
+    name: rook-cephfs
+    parameters:
+      csi.storage.k8s.io/controller-expand-secret-name: rook-csi-cephfs-provisioner
+      csi.storage.k8s.io/controller-expand-secret-namespace: rook-ceph
+      csi.storage.k8s.io/node-stage-secret-name: rook-csi-cephfs-node
+      csi.storage.k8s.io/node-stage-secret-namespace: rook-ceph
+      csi.storage.k8s.io/provisioner-secret-name: rook-csi-cephfs-provisioner
+      csi.storage.k8s.io/provisioner-secret-namespace: rook-ceph
+    pool: data0
+    reclaimPolicy: Delete
+cephObjectStores:
+- ingress:
+    enabled: false
+  name: ceph-objectstore
+  route:
+    enabled: false
+  spec:
+    dataPool:
+      failureDomain: host
+      parameters:
+        bulk: "true"
+      replicated:
+        size: 2
+    gateway:
+      dashboardEnabled: true
+      instances: 2
+      placement:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: node-role.kubernetes.io/storage
+                operator: Exists
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+          - labelSelector:
+              matchLabels:
+                app: rook-ceph-rgw
+            topologyKey: kubernetes.io/hostname
+        tolerations:
+        - effect: NoSchedule
+          key: node-role.kubernetes.io/storage
+          operator: Exists
+        - effect: NoSchedule
+          key: node.ocs.openshift.io/storage
+          operator: Exists
+      port: 80
+      resources:
+        limits:
+          memory: 2Gi
+        requests:
+          cpu: 500m
+          memory: 1Gi
+    metadataPool:
+      failureDomain: host
+      replicated:
+        size: 2
+    preservePoolsOnDelete: true
+  storageClass:
+    enabled: true
+    name: rook-ceph-bucket
+    parameters:
+      region: us-east-1
+    reclaimPolicy: Retain
+    volumeBindingMode: Immediate
+monitoring:
+  createPrometheusRules: true
+  enabled: true
+  metricsDisabled: false
+operatorNamespace: rook-ceph
+toolbox:
+  enabled: true
