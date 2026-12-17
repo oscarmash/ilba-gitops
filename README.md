@@ -1,3 +1,8 @@
+# Remember
+
+AppProject -> Define los permisos y límites de un conjunto de aplicaciones.
+Application -> Define qué recursos debe desplegar ArgoCD, desde dónde y dónde desplegarlos.
+
 # ilba-gitops
 
 Carpetas:

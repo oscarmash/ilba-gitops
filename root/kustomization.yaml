@@ -1,0 +1,8 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - 01-projects/ilba-cluster.yaml
+  - 01-projects/ilba-infra.yaml
+  - 01-projects/ilba-storage.yaml
+  - 01-projects/ilba-workers.yaml

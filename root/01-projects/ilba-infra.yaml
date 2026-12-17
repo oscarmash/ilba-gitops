@@ -1,0 +1,11 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: ilba-infra
+  namespace: ilba-argocd
+spec:
+  description: ILBA Infrastructure Project
+  sourceRepos:
+    - https://github.com/oscarmash/ilba-gitops.git
+  destinations: []
+  clusterResourceWhitelist: []
