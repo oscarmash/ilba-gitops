@@ -1,4 +1,3 @@
-cat > values.yaml <<'EOF'
 openshift:
   enabled: true
 
@@ -63,4 +62,3 @@ dex:
 
 notifications:
   enabled: false
-EOF
