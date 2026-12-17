@@ -1,0 +1,27 @@
+ceph-csi-operator:
+  controllerManager:
+    nodeSelector:
+      node-role.kubernetes.io/storage: ""
+    tolerations:
+    - effect: NoSchedule
+      key: node-role.kubernetes.io/storage
+      operator: Exists
+    - effect: NoSchedule
+      key: node.ocs.openshift.io/storage
+      operator: Exists
+crds:
+  enabled: true
+csi:
+  installCsiOperator: true
+hostpathRequiresPrivileged: true
+monitoring:
+  enabled: true
+nodeSelector:
+  node-role.kubernetes.io/storage: ""
+tolerations:
+- effect: NoSchedule
+  key: node-role.kubernetes.io/storage
+  operator: Exists
+- effect: NoSchedule
+  key: node.ocs.openshift.io/storage
+  operator: Exists
