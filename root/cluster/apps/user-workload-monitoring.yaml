@@ -1,0 +1,14 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ilba-cluster-user-workload-monitoring
+  namespace: ilba-argocd
+spec:
+  project: ilba-cluster
+  source:
+    repoURL: https://github.com/oscarmash/ilba-gitops.git
+    targetRevision: main
+    path: root/cluster/manifests/user-workload-monitoring
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: openshift-user-workload-monitoring
