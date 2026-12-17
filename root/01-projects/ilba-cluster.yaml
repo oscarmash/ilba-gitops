@@ -16,9 +16,13 @@ spec:
       namespace: openshift-monitoring
     - server: https://kubernetes.default.svc
       namespace: openshift-user-workload-monitoring
+    - server: https://kubernetes.default.svc
+      namespace: openshift-image-registry
   clusterResourceWhitelist:
     - group: machineconfiguration.openshift.io
       kind: MachineConfigPool
+    - group: imageregistry.operator.openshift.io
+      kind: Config
   namespaceResourceWhitelist:
     - group: operator.openshift.io
       kind: IngressController
