@@ -8,3 +8,4 @@ resources:
   - 01-projects/ilba-workers.yaml
 
   - 02-apps/ilba-cluster.yaml
+  - 02-apps/ilba-storage.yaml
