@@ -7,5 +7,12 @@ spec:
   description: ILBA Cluster Project
   sourceRepos:
     - https://github.com/oscarmash/ilba-gitops.git
-  destinations: []
-  clusterResourceWhitelist: []
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: openshift-machine-config-operator
+  clusterResourceWhitelist:
+    - group: machineconfiguration.openshift.io
+      kind: MachineConfigPool
+  namespaceResourceBlacklist:
+    - group: "*"
+      kind: "*"
