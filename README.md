@@ -17,6 +17,7 @@ Carpetas:
 
 ```
 [root@bastion ilba-gitops]# cd bootstrap/
+[root@bastion bootstrap]# ./node-config.sh --apply
 [root@bastion bootstrap]# ./install.sh
 ```
 
