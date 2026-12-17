@@ -6,3 +6,5 @@ resources:
   - 01-projects/ilba-infra.yaml
   - 01-projects/ilba-storage.yaml
   - 01-projects/ilba-workers.yaml
+
+  - 02-apps/ilba-cluster.yaml

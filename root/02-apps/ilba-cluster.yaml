@@ -1,0 +1,14 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ilba-cluster
+  namespace: ilba-argocd
+spec:
+  project: ilba-root
+  source:
+    repoURL: https://github.com/oscarmash/ilba-gitops.git
+    targetRevision: main
+    path: root/cluster/apps
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ilba-argocd

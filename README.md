@@ -3,6 +3,11 @@
 AppProject -> Define los permisos y límites de un conjunto de aplicaciones.
 Application -> Define qué recursos debe desplegar ArgoCD, desde dónde y dónde desplegarlos.
 
+```
+[root@bastion ilba-gitops]# oc -n ilba-argocd get appprojects
+[root@bastion ilba-gitops]# oc -n ilba-argocd get applications
+```
+
 # ilba-gitops
 
 Carpetas:
@@ -17,6 +22,7 @@ Carpetas:
 
 ```
 [root@bastion ilba-gitops]# oc apply -f root/01-projects/ilba-root.yaml
+[root@bastion ilba-gitops]# oc apply -f bootstrap/argocd-root-application.yaml
 ```
 
 # Comando git:
