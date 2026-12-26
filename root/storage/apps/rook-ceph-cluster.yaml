@@ -11,6 +11,11 @@ spec:
       targetRevision: 1.21.2
       helm:
         releaseName: rook-ceph-cluster
+        apiVersions:
+          - security.openshift.io/v1
+          - security.openshift.io/v1/SecurityContextConstraints
+          - monitoring.coreos.com/v1
+          - monitoring.coreos.com/v1/PrometheusRule
         valueFiles:
           - $values/root/storage/manifests/rook-ceph-cluster/values.yaml
     - repoURL: https://github.com/oscarmash/ilba-gitops.git
