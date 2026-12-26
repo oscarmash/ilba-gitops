@@ -9,3 +9,4 @@ resources:
 
   - 02-apps/ilba-cluster.yaml
   - 02-apps/ilba-storage.yaml
+  - 02-apps/ilba-infra.yaml
