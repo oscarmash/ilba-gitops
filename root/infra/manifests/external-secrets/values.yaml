@@ -1,0 +1,68 @@
+installCRDs: true
+
+replicaCount: 1
+
+nodeSelector:
+  node-role.kubernetes.io/infra: ""
+
+tolerations:
+  - key: node-role.kubernetes.io/infra
+    operator: Exists
+    effect: NoSchedule
+
+podSecurityContext:
+  runAsUser: null
+  runAsGroup: null
+  fsGroup: null
+
+securityContext:
+  runAsUser: null
+  runAsGroup: null
+
+webhook:
+  create: true
+  replicaCount: 1
+
+  nodeSelector:
+    node-role.kubernetes.io/infra: ""
+
+  tolerations:
+    - key: node-role.kubernetes.io/infra
+      operator: Exists
+      effect: NoSchedule
+
+  podSecurityContext:
+    runAsUser: null
+    runAsGroup: null
+    fsGroup: null
+
+  securityContext:
+    runAsUser: null
+    runAsGroup: null
+
+certController:
+  create: true
+  replicaCount: 1
+
+  nodeSelector:
+    node-role.kubernetes.io/infra: ""
+
+  tolerations:
+    - key: node-role.kubernetes.io/infra
+      operator: Exists
+      effect: NoSchedule
+
+  podSecurityContext:
+    runAsUser: null
+    runAsGroup: null
+    fsGroup: null
+
+  securityContext:
+    runAsUser: null
+    runAsGroup: null
+
+processClusterExternalSecret: false
+processClusterStore: false
+
+rbac:
+  serviceAccountTokenCreate: false
