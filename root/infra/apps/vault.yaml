@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ilba-infra-vault
+  namespace: ilba-argocd
+spec:
+  project: ilba-infra
+  sources:
+    - repoURL: https://helm.releases.hashicorp.com
+      chart: vault
+      targetRevision: 0.35.0
+      helm:
+        releaseName: vault
+        skipTests: true
+        apiVersions:
+          - security.openshift.io/v1
+          - security.openshift.io/v1/SecurityContextConstraints
+        valueFiles:
+          - $values/root/infra/manifests/vault/values.yaml
+    - repoURL: https://github.com/oscarmash/ilba-gitops.git
+      targetRevision: main
+      ref: values
+      path: root/infra/manifests/vault/extra
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ilba-vault
+  syncPolicy:
+    syncOptions:
+      - ServerSideApply=true
+      - FailOnSharedResource=true

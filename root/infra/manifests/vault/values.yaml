@@ -1,0 +1,67 @@
+csi:
+  enabled: false
+global:
+  enabled: true
+  openshift: true
+  tlsDisable: true
+injector:
+  enabled: false
+server:
+  auditStorage:
+    enabled: false
+  authDelegator:
+    enabled: false
+  dataStorage:
+    accessMode: ReadWriteOnce
+    enabled: true
+    mountPath: /vault/data
+    size: 5Gi
+    storageClass: rook-ceph-block
+  dev:
+    enabled: false
+  enabled: true
+  ha:
+    enabled: false
+  ingress:
+    enabled: false
+  livenessProbe:
+    enabled: true
+    initialDelaySeconds: 30
+    path: /v1/sys/health?sealedcode=204&uninitcode=204
+  nodeSelector:
+    node-role.kubernetes.io/infra: ""
+  readinessProbe:
+    enabled: true
+    path: /v1/sys/health?sealedcode=204&uninitcode=204
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 256Mi
+  route:
+    enabled: false
+  service:
+    enabled: true
+    publishNotReadyAddresses: true
+  standalone:
+    config: |-
+      ui = true
+
+      disable_mlock = true
+
+      listener "tcp" {
+        tls_disable     = 1
+        address         = "[::]:8200"
+        cluster_address = "[::]:8201"
+      }
+
+      storage "file" {
+        path = "/vault/data"
+      }
+    enabled: true
+  tolerations: []
+ui:
+  enabled: true
+  serviceType: ClusterIP

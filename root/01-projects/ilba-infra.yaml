@@ -7,5 +7,19 @@ spec:
   description: ILBA Infrastructure Project
   sourceRepos:
     - https://github.com/oscarmash/ilba-gitops.git
-  destinations: []
+    - https://helm.releases.hashicorp.com
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: ilba-vault
   clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: ""
+      kind: ConfigMap
+    - group: ""
+      kind: Service
+    - group: ""
+      kind: ServiceAccount
+    - group: apps
+      kind: StatefulSet
+    - group: route.openshift.io
+      kind: Route
