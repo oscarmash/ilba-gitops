@@ -10,71 +10,42 @@ spec:
     - https://github.com/oscarmash/ilba-gitops.git
     - https://helm.releases.hashicorp.com
     - https://charts.external-secrets.io
-    - https://www.librenms.org/helm-charts
 
   destinations:
     - server: https://kubernetes.default.svc
       namespace: ilba-vault
-
     - server: https://kubernetes.default.svc
       namespace: ilba-external-secrets
-
-    - server: https://kubernetes.default.svc
-      namespace: ilba-librenms
 
   clusterResourceWhitelist:
     - group: ""
       kind: Namespace
       name: ilba-external-secrets
-
     - group: rbac.authorization.k8s.io
       kind: ClusterRole
-
     - group: rbac.authorization.k8s.io
       kind: ClusterRoleBinding
-
     - group: apiextensions.k8s.io
       kind: CustomResourceDefinition
-
     - group: admissionregistration.k8s.io
       kind: ValidatingWebhookConfiguration
 
   namespaceResourceWhitelist:
     - group: ""
       kind: ConfigMap
-
     - group: ""
       kind: Service
-
     - group: ""
       kind: ServiceAccount
-
     - group: ""
       kind: Secret
-
-    - group: ""
-      kind: PersistentVolumeClaim
-
     - group: apps
       kind: StatefulSet
-
     - group: apps
       kind: Deployment
-
     - group: route.openshift.io
       kind: Route
-
     - group: rbac.authorization.k8s.io
       kind: Role
-
     - group: rbac.authorization.k8s.io
       kind: RoleBinding
-
-    - group: networking.k8s.io
-      kind: Ingress
-
-    - group: external-secrets.io
-      kind: SecretStore
-
-    - group: external-secrets.io
-      kind: ExternalSecret
