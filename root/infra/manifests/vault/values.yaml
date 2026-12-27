@@ -10,7 +10,7 @@ server:
   auditStorage:
     enabled: false
   authDelegator:
-    enabled: false
+    enabled: true
   dataStorage:
     accessMode: ReadWriteOnce
     enabled: true
