@@ -1,0 +1,26 @@
+librenms:
+  privileged: true
+  existingSecret: librenms
+
+mysql:
+  existingAuthSecret:
+    name: librenms-mysql-auth
+    key: mysql-user-password
+
+  auth:
+    existingSecret: librenms-mysql-auth
+    existingSecretRootPasswordKey: mysql-root-password
+    existingSecretUserPasswordKey: mysql-user-password
+    existingSecretReplicationPasswordKey: mysql-replication-password
+
+ingress:
+  enabled: true
+  className: openshift-default
+
+  hosts:
+    - host: librenms.172.26.0.12.nip.io
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+
+  tls: []

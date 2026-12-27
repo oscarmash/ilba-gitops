@@ -6,10 +6,23 @@ metadata:
 spec:
   project: ilba-workers
 
-  source:
-    repoURL: https://github.com/oscarmash/ilba-gitops.git
-    targetRevision: main
-    path: root/workers/manifests/librenms/extra
+  sources:
+    - repoURL: https://www.librenms.org/helm-charts
+      chart: librenms
+      targetRevision: "10.5.0"
+      helm:
+        releaseName: librenms
+        skipTests: true
+        valueFiles:
+          - $values/root/workers/manifests/librenms/values.yaml
+
+    - repoURL: https://github.com/oscarmash/ilba-gitops.git
+      targetRevision: main
+      ref: values
+
+    - repoURL: https://github.com/oscarmash/ilba-gitops.git
+      targetRevision: main
+      path: root/workers/manifests/librenms/extra
 
   destination:
     server: https://kubernetes.default.svc
