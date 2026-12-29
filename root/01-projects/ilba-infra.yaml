@@ -10,12 +10,15 @@ spec:
     - https://github.com/oscarmash/ilba-gitops.git
     - https://helm.releases.hashicorp.com
     - https://charts.external-secrets.io
+    - https://grafana-community.github.io/helm-charts
 
   destinations:
     - server: https://kubernetes.default.svc
       namespace: ilba-vault
     - server: https://kubernetes.default.svc
       namespace: ilba-external-secrets
+    - server: https://kubernetes.default.svc
+      namespace: ilba-logging
 
   clusterResourceWhitelist:
     - group: ""
@@ -39,6 +42,8 @@ spec:
       kind: ServiceAccount
     - group: ""
       kind: Secret
+    - group: ""
+      kind: PersistentVolumeClaim
     - group: apps
       kind: StatefulSet
     - group: apps
@@ -49,3 +54,7 @@ spec:
       kind: Role
     - group: rbac.authorization.k8s.io
       kind: RoleBinding
+    - group: external-secrets.io
+      kind: SecretStore
+    - group: external-secrets.io
+      kind: ExternalSecret
