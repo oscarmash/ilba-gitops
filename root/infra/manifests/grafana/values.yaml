@@ -1,0 +1,64 @@
+adminUser: admin
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+    - ALL
+  seccompProfile:
+    type: RuntimeDefault
+deploymentStrategy:
+  type: Recreate
+grafana.ini:
+  analytics:
+    check_for_updates: false
+    reporting_enabled: false
+  auth.anonymous:
+    enabled: false
+  security:
+    cookie_secure: true
+  server:
+    protocol: http
+    root_url: https://grafana.172.26.0.12.nip.io
+  users:
+    allow_sign_up: false
+ingress:
+  enabled: false
+initChownData:
+  enabled: false
+nodeSelector:
+  node-role.kubernetes.io/infra: ""
+persistence:
+  accessModes:
+  - ReadWriteOnce
+  enabled: true
+  size: 5Gi
+  storageClassName: rook-ceph-block
+  type: pvc
+replicas: 1
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+  requests:
+    cpu: 100m
+    memory: 256Mi
+securityContext:
+  fsGroup: null
+  runAsGroup: null
+  runAsNonRoot: true
+  runAsUser: null
+service:
+  port: 80
+  targetPort: 3000
+  type: ClusterIP
+serviceAccount:
+  create: true
+  name: grafana
+tolerations:
+- effect: NoSchedule
+  key: node-role.kubernetes.io/infra
+  operator: Exists
+admin:
+  existingSecret: grafana
+  userKey: admin-user
+  passwordKey: admin-password
