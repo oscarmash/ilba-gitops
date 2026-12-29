@@ -1,0 +1,36 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: keycloak-db
+  namespace: ilba-keycloak
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+
+spec:
+  instances: 1
+
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie
+
+  enableSuperuserAccess: false
+
+  bootstrap:
+    initdb:
+      database: keycloak
+      owner: keycloak
+      secret:
+        name: keycloak-db-credentials
+
+  storage:
+    storageClass: rook-ceph-block
+    size: 5Gi
+
+  affinity:
+    nodeSelector:
+      node-role.kubernetes.io/infra: ""
+
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      memory: 1Gi
