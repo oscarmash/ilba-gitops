@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ilba-infra-grafana
+  namespace: ilba-argocd
+spec:
+  project: ilba-infra
+
+  source:
+    repoURL: https://github.com/oscarmash/ilba-gitops.git
+    targetRevision: main
+    path: root/infra/manifests/grafana/extra
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ilba-logging
+
+  syncPolicy:
+    syncOptions:
+      - ServerSideApply=true
+      - FailOnSharedResource=true
