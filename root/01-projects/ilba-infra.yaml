@@ -22,6 +22,8 @@ spec:
       server: https://kubernetes.default.svc
     - namespace: cnpg-system
       server: https://kubernetes.default.svc
+    - namespace: ilba-keycloak
+      server: https://kubernetes.default.svc
 
   clusterResourceWhitelist:
     - group: ""
@@ -40,6 +42,9 @@ spec:
       kind: ValidatingWebhookConfiguration
     - group: admissionregistration.k8s.io
       kind: MutatingWebhookConfiguration
+    - group: ""
+      kind: Namespace
+      name: ilba-keycloak
 
   namespaceResourceWhitelist:
     - group: ""
@@ -68,3 +73,5 @@ spec:
       kind: ExternalSecret
     - group: monitoring.coreos.com
       kind: PodMonitor
+    - group: postgresql.cnpg.io
+      kind: Cluster
