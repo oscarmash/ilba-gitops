@@ -1,0 +1,16 @@
+replicaCount: 1
+
+crds:
+  create: true
+
+nodeSelector:
+  node-role.kubernetes.io/infra: ""
+
+tolerations: []
+
+containerSecurityContext:
+  runAsUser: null
+  runAsGroup: null
+
+monitoring:
+  podMonitorEnabled: true
