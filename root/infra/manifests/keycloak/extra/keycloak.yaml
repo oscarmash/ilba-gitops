@@ -20,10 +20,6 @@ spec:
       name: keycloak-db-credentials
       key: password
 
-  bootstrapAdmin:
-    user:
-      secret: keycloak-admin-credentials
-
   http:
     httpEnabled: true
 
