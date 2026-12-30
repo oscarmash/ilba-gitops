@@ -1,40 +1,92 @@
 adminUser: admin
+
 containerSecurityContext:
   allowPrivilegeEscalation: false
   capabilities:
     drop:
-    - ALL
+      - ALL
   seccompProfile:
     type: RuntimeDefault
+
 deploymentStrategy:
   type: Recreate
+
 grafana.ini:
   analytics:
     check_for_updates: false
     reporting_enabled: false
+
+  auth:
+    disable_login_form: false
+
   auth.anonymous:
     enabled: false
+
+  auth.generic_oauth:
+    enabled: true
+    name: Keycloak
+    allow_sign_up: true
+    auto_login: false
+    client_id: grafana
+    scopes: openid profile email
+    auth_url: https://keycloak.172.26.0.12.nip.io/realms/ilba/protocol/openid-connect/auth
+    token_url: https://keycloak.172.26.0.12.nip.io/realms/ilba/protocol/openid-connect/token
+    api_url: https://keycloak.172.26.0.12.nip.io/realms/ilba/protocol/openid-connect/userinfo
+    login_attribute_path: preferred_username
+    email_attribute_path: email
+    name_attribute_path: name
+    role_attribute_path: "contains(grafana_roles || `[]`, 'admin') && 'GrafanaAdmin' || ''"
+    role_attribute_strict: true
+    allow_assign_grafana_admin: true
+    skip_org_role_sync: false
+    use_pkce: true
+    use_refresh_token: true
+    tls_client_ca: /etc/grafana/ssl/ilba-root-ca.crt
+    tls_skip_verify_insecure: false
+    validate_id_token: true
+    jwk_set_url: https://keycloak.172.26.0.12.nip.io/realms/ilba/protocol/openid-connect/certs
+
   security:
     cookie_secure: true
+
   server:
     protocol: http
     root_url: https://grafana.172.26.0.12.nip.io
+
   users:
     allow_sign_up: false
+
+envValueFrom:
+  GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET:
+    secretKeyRef:
+      name: grafana
+      key: oauth-client-secret
+
+extraConfigmapMounts:
+  - name: ilba-root-ca
+    mountPath: /etc/grafana/ssl
+    configMap: ilba-root-ca
+    readOnly: true
+
 ingress:
   enabled: false
+
 initChownData:
   enabled: false
+
 nodeSelector:
   node-role.kubernetes.io/infra: ""
+
 persistence:
   accessModes:
-  - ReadWriteOnce
+    - ReadWriteOnce
   enabled: true
   size: 5Gi
   storageClassName: rook-ceph-block
   type: pvc
+
 replicas: 1
+
 resources:
   limits:
     cpu: 1000m
@@ -42,22 +94,27 @@ resources:
   requests:
     cpu: 100m
     memory: 256Mi
+
 securityContext:
   fsGroup: null
   runAsGroup: null
   runAsNonRoot: true
   runAsUser: null
+
 service:
   port: 80
   targetPort: 3000
   type: ClusterIP
+
 serviceAccount:
   create: true
   name: grafana
+
 tolerations:
-- effect: NoSchedule
-  key: node-role.kubernetes.io/infra
-  operator: Exists
+  - effect: NoSchedule
+    key: node-role.kubernetes.io/infra
+    operator: Exists
+
 admin:
   existingSecret: grafana
   userKey: admin-user
