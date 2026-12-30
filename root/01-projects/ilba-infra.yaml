@@ -75,3 +75,5 @@ spec:
       kind: PodMonitor
     - group: postgresql.cnpg.io
       kind: Cluster
+    - group: k8s.keycloak.org
+      kind: Keycloak

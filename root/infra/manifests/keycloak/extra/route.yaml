@@ -1,0 +1,21 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: keycloak
+  namespace: ilba-keycloak
+  annotations:
+    argocd.argoproj.io/sync-wave: "4"
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+    haproxy.router.openshift.io/set-forwarded-headers: replace
+spec:
+  host: keycloak.172.26.0.12.nip.io
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+  to:
+    kind: Service
+    name: keycloak-service
+    weight: 100
+  wildcardPolicy: None

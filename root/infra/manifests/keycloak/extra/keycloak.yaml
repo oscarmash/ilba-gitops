@@ -1,0 +1,51 @@
+apiVersion: k8s.keycloak.org/v2beta1
+kind: Keycloak
+metadata:
+  name: keycloak
+  namespace: ilba-keycloak
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  instances: 1
+
+  db:
+    vendor: postgres
+    host: keycloak-db-rw
+    port: 5432
+    database: keycloak
+    usernameSecret:
+      name: keycloak-db-credentials
+      key: username
+    passwordSecret:
+      name: keycloak-db-credentials
+      key: password
+
+  bootstrapAdmin:
+    user:
+      secret: keycloak-admin-credentials
+
+  http:
+    httpEnabled: true
+
+  hostname:
+    hostname: https://keycloak.172.26.0.12.nip.io
+    strict: true
+
+  proxy:
+    headers: xforwarded
+
+  ingress:
+    enabled: false
+
+  scheduling:
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+            - matchExpressions:
+                - key: node-role.kubernetes.io/infra
+                  operator: Exists
+
+  additionalOptions:
+    - name: metrics-enabled
+      value: "true"
