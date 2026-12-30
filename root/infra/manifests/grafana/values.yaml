@@ -56,6 +56,9 @@ grafana.ini:
   users:
     allow_sign_up: false
 
+env:
+  SSL_CERT_DIR: "/etc/ssl/certs:/etc/pki/tls/certs:/etc/grafana/ssl"
+
 envValueFrom:
   GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET:
     secretKeyRef:
