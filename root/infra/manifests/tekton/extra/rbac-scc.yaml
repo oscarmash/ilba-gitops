@@ -1,0 +1,55 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: system:openshift:scc:nonroot-v2
+  namespace: tekton-pipelines
+
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:openshift:scc:nonroot-v2
+
+subjects:
+  # Tekton Pipelines
+  - kind: ServiceAccount
+    name: tekton-pipelines-controller
+    namespace: tekton-pipelines
+
+  - kind: ServiceAccount
+    name: tekton-pipelines-webhook
+    namespace: tekton-pipelines
+
+  - kind: ServiceAccount
+    name: tekton-events-controller
+    namespace: tekton-pipelines
+
+  - kind: ServiceAccount
+    name: tekton-operators-proxy-webhook
+    namespace: tekton-pipelines
+
+  - kind: ServiceAccount
+    name: tekton-pipelines-resolvers
+    namespace: tekton-pipelines
+
+  # Tekton Triggers
+  - kind: ServiceAccount
+    name: tekton-triggers-controller
+    namespace: tekton-pipelines
+
+  - kind: ServiceAccount
+    name: tekton-triggers-webhook
+    namespace: tekton-pipelines
+
+  - kind: ServiceAccount
+    name: tekton-triggers-core-interceptors
+    namespace: tekton-pipelines
+
+  # Tekton Chains
+  - kind: ServiceAccount
+    name: tekton-chains-controller
+    namespace: tekton-pipelines
+
+  # Tekton Dashboard
+  - kind: ServiceAccount
+    name: tekton-dashboard
+    namespace: tekton-pipelines

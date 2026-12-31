@@ -1,0 +1,32 @@
+apiVersion: operator.tekton.dev/v1alpha1
+kind: TektonConfig
+metadata:
+  name: config
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  profile: all
+
+  targetNamespace: tekton-pipelines
+
+  config:
+    nodeSelector:
+      node-role.kubernetes.io/infra: ""
+
+  result:
+    disabled: true
+
+  dashboard:
+    readonly: true
+
+  pruner:
+    disabled: false
+    resources:
+      - pipelinerun
+      - taskrun
+    keep: 3
+    schedule: "0 8 * * *"
+
+  tektonpruner:
+    disabled: true

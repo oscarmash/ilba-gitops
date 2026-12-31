@@ -24,6 +24,10 @@ spec:
       server: https://kubernetes.default.svc
     - namespace: ilba-keycloak
       server: https://kubernetes.default.svc
+    - namespace: tekton-operator
+      server: https://kubernetes.default.svc
+    - namespace: tekton-pipelines
+      server: https://kubernetes.default.svc
 
   clusterResourceWhitelist:
     - group: ""
@@ -45,6 +49,15 @@ spec:
     - group: ""
       kind: Namespace
       name: ilba-keycloak
+    - group: ""
+      kind: Namespace
+      name: tekton-operator
+    - group: operator.tekton.dev
+      kind: TektonConfig
+      name: config
+    - group: console.openshift.io
+      kind: ConsoleLink
+      name: tekton-dashboard-link
 
   namespaceResourceWhitelist:
     - group: ""

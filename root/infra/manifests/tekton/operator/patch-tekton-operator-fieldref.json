@@ -1,0 +1,42 @@
+[
+  {
+    "op": "test",
+    "path": "/spec/template/spec/containers/0/env/1/name",
+    "value": "SYSTEM_NAMESPACE"
+  },
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/env/1/valueFrom/fieldRef/apiVersion",
+    "value": "v1"
+  },
+  {
+    "op": "test",
+    "path": "/spec/template/spec/containers/0/env/2/name",
+    "value": "POD_NAME"
+  },
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/env/2/valueFrom/fieldRef/apiVersion",
+    "value": "v1"
+  },
+  {
+    "op": "test",
+    "path": "/spec/template/spec/containers/1/env/1/name",
+    "value": "SYSTEM_NAMESPACE"
+  },
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/1/env/1/valueFrom/fieldRef/apiVersion",
+    "value": "v1"
+  },
+  {
+    "op": "test",
+    "path": "/spec/template/spec/containers/1/env/2/name",
+    "value": "POD_NAME"
+  },
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/1/env/2/valueFrom/fieldRef/apiVersion",
+    "value": "v1"
+  }
+]

@@ -1,0 +1,31 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ilba-infra-tekton-operator
+  namespace: ilba-argocd
+spec:
+  project: ilba-infra
+
+  source:
+    repoURL: https://github.com/oscarmash/ilba-gitops.git
+    targetRevision: main
+    path: root/infra/manifests/tekton/operator
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: tekton-operator
+
+  ignoreDifferences:
+    - group: ""
+      kind: Secret
+      name: tekton-operator-webhook-certs
+      namespace: tekton-operator
+      jsonPointers:
+        - /data
+
+  syncPolicy:
+    syncOptions:
+      - ServerSideApply=true
+      - RespectIgnoreDifferences=true
+      - ClientSideApplyMigration=false
+      - FailOnSharedResource=true
