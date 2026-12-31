@@ -5,8 +5,10 @@ metadata:
   namespace: ilba-argocd
 spec:
   description: ILBA Cluster Project
+
   sourceRepos:
     - https://github.com/oscarmash/ilba-gitops.git
+
   destinations:
     - server: https://kubernetes.default.svc
       namespace: openshift-machine-config-operator
@@ -18,13 +20,31 @@ spec:
       namespace: openshift-user-workload-monitoring
     - server: https://kubernetes.default.svc
       namespace: openshift-image-registry
+    - server: https://kubernetes.default.svc
+      namespace: openshift-config
+
   clusterResourceWhitelist:
     - group: machineconfiguration.openshift.io
       kind: MachineConfigPool
     - group: imageregistry.operator.openshift.io
       kind: Config
+    - group: config.openshift.io
+      kind: OAuth
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRoleBinding
+
   namespaceResourceWhitelist:
     - group: operator.openshift.io
       kind: IngressController
     - group: ""
       kind: ConfigMap
+    - group: ""
+      kind: ServiceAccount
+    - group: rbac.authorization.k8s.io
+      kind: Role
+    - group: rbac.authorization.k8s.io
+      kind: RoleBinding
+    - group: external-secrets.io
+      kind: SecretStore
+    - group: external-secrets.io
+      kind: ExternalSecret
