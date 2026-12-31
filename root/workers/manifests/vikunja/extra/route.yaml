@@ -1,0 +1,19 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: vikunja
+  namespace: ilba-vikunja
+  labels:
+    app.kubernetes.io/name: vikunja
+spec:
+  host: vikunja.172.26.0.12.nip.io
+  to:
+    kind: Service
+    name: vikunja
+    weight: 100
+  port:
+    targetPort: 3456
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None

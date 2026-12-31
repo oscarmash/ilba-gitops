@@ -9,10 +9,13 @@ spec:
   sourceRepos:
     - https://github.com/oscarmash/ilba-gitops.git
     - https://www.librenms.org/helm-charts
+    - oci://ghcr.io/go-vikunja/helm-chart/vikunja
 
   destinations:
     - server: https://kubernetes.default.svc
       namespace: ilba-librenms
+    - server: https://kubernetes.default.svc
+      namespace: ilba-vikunja
 
   clusterResourceWhitelist: []
 
@@ -40,6 +43,9 @@ spec:
 
     - group: networking.k8s.io
       kind: Ingress
+
+    - group: route.openshift.io
+      kind: Route
 
     - group: rbac.authorization.k8s.io
       kind: Role
