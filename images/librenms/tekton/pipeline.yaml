@@ -1,0 +1,32 @@
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: build-librenms
+  namespace: ilba-librenms
+spec:
+  description: ILBA LibreNMS custom image build pipeline
+
+  params:
+    - name: IMAGE
+      type: string
+
+  workspaces:
+    - name: source
+
+  tasks:
+    - name: build-and-push
+      taskRef:
+        name: buildah-build-push
+      params:
+        - name: IMAGE
+          value: $(params.IMAGE)
+      workspaces:
+        - name: source
+          workspace: source
+
+  results:
+    - name: IMAGE_DIGEST
+      value: $(tasks.build-and-push.results.IMAGE_DIGEST)
+
+    - name: IMAGE_URL
+      value: $(tasks.build-and-push.results.IMAGE_URL)

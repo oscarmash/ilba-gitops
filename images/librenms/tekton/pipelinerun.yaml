@@ -1,0 +1,23 @@
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  generateName: build-librenms-
+  namespace: ilba-librenms
+spec:
+  pipelineRef:
+    name: build-librenms
+
+  taskRunTemplate:
+    serviceAccountName: tekton-builder
+
+  params:
+    - name: IMAGE
+      value: image-registry.openshift-image-registry.svc:5000/ilba-librenms/librenms:26.11.0-1
+
+  workspaces:
+    - name: source
+      configMap:
+        name: librenms-build-context-26-11-0-1
+
+  timeouts:
+    pipeline: 30m

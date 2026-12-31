@@ -1,0 +1,124 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: buildah-build-push
+  namespace: ilba-librenms
+spec:
+  description: Build and push ILBA LibreNMS container images
+
+  params:
+    - name: IMAGE
+      type: string
+
+  results:
+    - name: IMAGE_DIGEST
+      description: Digest of the published image
+
+    - name: IMAGE_URL
+      description: Published image URL
+
+  workspaces:
+    - name: source
+
+  steps:
+    - name: build-and-push
+      image: quay.io/buildah/stable:latest
+
+      workingDir: $(workspaces.source.path)
+
+      env:
+        - name: IMAGE
+          value: $(params.IMAGE)
+
+        - name: REGISTRY
+          value: image-registry.openshift-image-registry.svc:5000
+
+        - name: STORAGE_DRIVER
+          value: vfs
+
+        - name: BUILDAH_ISOLATION
+          value: chroot
+
+      securityContext:
+        privileged: true
+        runAsUser: 0
+
+      volumeMounts:
+        - name: build-tmp
+          mountPath: /var/tmp
+
+        - name: registry-ca
+          mountPath: /registry-ca
+          readOnly: true
+
+      script: |
+        #!/bin/bash
+        set -euo pipefail
+
+        echo "=== Buildah version ==="
+        buildah version
+
+        echo "=== Preparing build context ==="
+
+        BUILD_CONTEXT=$(mktemp -d /var/tmp/librenms-build.XXXXXX)
+        AUTHFILE=$(mktemp /var/tmp/buildah-auth.XXXXXX)
+
+        trap 'rm -rf "${BUILD_CONTEXT}"; rm -f "${AUTHFILE}"' EXIT
+
+        printf '{"auths":{}}\n' > "${AUTHFILE}"
+        chmod 0600 "${AUTHFILE}"
+
+        cp -L Dockerfile ilba-root-ca.crt "${BUILD_CONTEXT}/"
+
+        echo "=== Build context contents ==="
+        ls -la "${BUILD_CONTEXT}"
+
+        echo "=== Building LibreNMS image ==="
+
+        buildah bud \
+          --pull=always \
+          --no-cache \
+          --storage-driver=vfs \
+          --isolation=chroot \
+          --format=oci \
+          --file="${BUILD_CONTEXT}/Dockerfile" \
+          --tag="${IMAGE}" \
+          "${BUILD_CONTEXT}"
+
+        echo "=== Authenticating against OKD registry ==="
+
+        cat /var/run/secrets/kubernetes.io/serviceaccount/token | \
+          buildah login \
+            --authfile="${AUTHFILE}" \
+            --cert-dir=/registry-ca \
+            --tls-verify=true \
+            --username=tekton-builder \
+            --password-stdin \
+            "${REGISTRY}"
+
+        echo "=== Pushing image ==="
+
+        buildah push \
+          --storage-driver=vfs \
+          --authfile="${AUTHFILE}" \
+          --cert-dir=/registry-ca \
+          --tls-verify=true \
+          --digestfile="$(results.IMAGE_DIGEST.path)" \
+          "${IMAGE}" \
+          "docker://${IMAGE}"
+
+        printf '%s' "${IMAGE}" > "$(results.IMAGE_URL.path)"
+
+        echo "=== Image successfully published ==="
+        echo "${IMAGE}"
+
+  volumes:
+    - name: build-tmp
+      emptyDir: {}
+
+    - name: registry-ca
+      configMap:
+        name: librenms-registry-ca
+        items:
+          - key: service-ca.crt
+            path: ca.crt
