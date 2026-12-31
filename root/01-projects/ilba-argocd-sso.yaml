@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: ilba-argocd-sso
+  namespace: ilba-argocd
+spec:
+  description: ILBA ArgoCD SSO Project
+
+  sourceRepos:
+    - https://github.com/oscarmash/ilba-gitops.git
+
+  destinations:
+    - namespace: ilba-argocd
+      server: https://kubernetes.default.svc
+
+  clusterResourceWhitelist: []
+
+  namespaceResourceWhitelist:
+    - group: ""
+      kind: ServiceAccount
+    - group: rbac.authorization.k8s.io
+      kind: Role
+    - group: rbac.authorization.k8s.io
+      kind: RoleBinding
+    - group: external-secrets.io
+      kind: SecretStore
+    - group: external-secrets.io
+      kind: ExternalSecret
