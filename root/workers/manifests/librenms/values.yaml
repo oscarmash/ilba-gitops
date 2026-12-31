@@ -2,6 +2,60 @@ librenms:
   privileged: true
   existingSecret: librenms
 
+  image:
+    repository: image-registry.openshift-image-registry.svc:5000/ilba-librenms/librenms
+    tag: "26.11.0-1"
+
+  configuration: |
+    // Distributed poller configuration
+    $config['distributed_poller_group'] = '0';
+    $config['distributed_poller'] = true;
+
+    // Local authentication
+    $config['auth_mechanism'] = 'mysql';
+
+    // Keycloak Socialite authentication
+    if (is_readable('/run/secrets/librenms-oidc/client-secret')) {
+
+        $config['auth']['socialite']['redirect'] = false;
+        $config['auth']['socialite']['register'] = true;
+        $config['auth']['socialite']['default_role'] = 'none';
+
+        $config['auth']['socialite']['scopes'] = [
+            'openid',
+            'profile',
+            'email',
+            'groups'
+        ];
+
+        $config['auth']['socialite']['configs']['keycloak'] = [
+            'client_id' => 'librenms',
+            'client_secret' => trim(file_get_contents('/run/secrets/librenms-oidc/client-secret')),
+            'base_url' => 'https://keycloak.172.26.0.12.nip.io',
+            'realms' => 'ilba',
+            'redirect' => 'http://librenms.172.26.0.12.nip.io/auth/keycloak/callback',
+            'listener' => '\SocialiteProviders\Keycloak\KeycloakExtendSocialite'
+        ];
+
+        // Keycloak group to LibreNMS role mapping
+        $config['auth']['socialite']['claims']['ilba-admins']['roles'] = [
+            'admin'
+        ];
+    }
+
+  frontend:
+    appUrl: http://librenms.172.26.0.12.nip.io
+
+    extraVolumes:
+      - name: librenms-oidc
+        secret:
+          secretName: librenms-oidc
+
+    extraVolumeMounts:
+      - name: librenms-oidc
+        mountPath: /run/secrets/librenms-oidc
+        readOnly: true
+
 mysql:
   existingAuthSecret:
     name: librenms-mysql-auth
