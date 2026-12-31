@@ -1,0 +1,123 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postfix
+  namespace: ilba-smtp
+  labels:
+    app: postfix
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: postfix
+  template:
+    metadata:
+      labels:
+        app: postfix
+    spec:
+      serviceAccountName: postfix
+      automountServiceAccountToken: false
+      nodeSelector:
+        node-role.kubernetes.io/worker: ""
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: node-role.kubernetes.io/infra
+                    operator: DoesNotExist
+                  - key: node-role.kubernetes.io/storage
+                    operator: DoesNotExist
+                  - key: node-role.kubernetes.io/master
+                    operator: DoesNotExist
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: postfix
+          image: image-registry.openshift-image-registry.svc:5000/ilba-smtp/postfix:1.0.1
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            runAsUser: 0
+            privileged: false
+          command:
+            - /bin/sh
+            - -ec
+          args:
+            - |
+              echo "=== Preparing Postfix configuration ==="
+
+              cp /config/main.cf /etc/postfix/main.cf
+
+              echo "=== Preparing SMTP credentials ==="
+
+              umask 077
+              cp /secrets/sasl_passwd /etc/postfix/sasl_passwd
+              postmap /etc/postfix/sasl_passwd
+
+              chmod 0600 /etc/postfix/sasl_passwd
+              chmod 0600 /etc/postfix/sasl_passwd.db
+
+              echo "=== Configuring SMTP listener ==="
+
+              postconf -M# smtp/inet
+              postconf -M \
+                '2525/inet=2525 inet n - n - - smtpd'
+
+              echo "=== Disabling Postfix chroot ==="
+
+              postconf -F '*/*/chroot=n'
+
+              echo "=== Initializing mail queue ==="
+
+              postfix check
+
+              echo "=== Starting Postfix ==="
+
+              exec /usr/local/bin/entrypoint.sh
+
+          ports:
+            - name: smtp
+              containerPort: 2525
+              protocol: TCP
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          startupProbe:
+            tcpSocket:
+              port: smtp
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            tcpSocket:
+              port: smtp
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: smtp
+            periodSeconds: 30
+            failureThreshold: 3
+          volumeMounts:
+            - name: config
+              mountPath: /config
+              readOnly: true
+            - name: credentials
+              mountPath: /secrets
+              readOnly: true
+            - name: queue
+              mountPath: /var/spool/postfix
+      volumes:
+        - name: config
+          configMap:
+            name: postfix-config
+        - name: credentials
+          secret:
+            secretName: postfix-sasl
+            defaultMode: 0400
+        - name: queue
+          persistentVolumeClaim:
+            claimName: postfix-queue

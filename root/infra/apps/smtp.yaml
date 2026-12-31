@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ilba-infra-smtp
+  namespace: ilba-argocd
+spec:
+  project: ilba-infra
+
+  source:
+    repoURL: https://github.com/oscarmash/ilba-gitops.git
+    targetRevision: main
+    path: root/infra/manifests/smtp
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ilba-smtp
+
+  syncPolicy:
+    syncOptions:
+      - ServerSideApply=true
+      - ClientSideApplyMigration=false
+      - FailOnSharedResource=true

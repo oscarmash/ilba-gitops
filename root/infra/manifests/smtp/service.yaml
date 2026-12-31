@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: postfix
+  namespace: ilba-smtp
+  labels:
+    app: postfix
+spec:
+  type: ClusterIP
+  selector:
+    app: postfix
+  ports:
+    - name: smtp
+      port: 25
+      targetPort: 2525
+      protocol: TCP

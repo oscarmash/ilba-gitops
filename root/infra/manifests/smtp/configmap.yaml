@@ -1,0 +1,51 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postfix-config
+  namespace: ilba-smtp
+data:
+  main.cf: |
+    # ==================================================
+    # ILBA - SMTP Relay
+    # ==================================================
+
+    # Identity
+    myhostname = smtp.ilba.cat
+    mydomain = ilba.cat
+    myorigin = $mydomain
+
+    # Network
+    inet_interfaces = all
+    inet_protocols = ipv4
+    mydestination =
+    mynetworks = 0.0.0.0/0
+
+    # Relay restrictions
+    smtpd_relay_restrictions = permit_mynetworks, reject
+
+    # Gmail smarthost
+    relayhost = [smtp.gmail.com]:587
+
+    # SMTP authentication
+    smtp_sasl_auth_enable = yes
+    smtp_sasl_password_maps = hash:/etc/postfix/sasl_passwd
+    smtp_sasl_security_options = noanonymous
+
+    # TLS
+    smtp_tls_security_level = secure
+    smtp_tls_CAfile = /etc/ssl/certs/ca-certificates.crt
+    smtp_tls_loglevel = 1
+
+    # Queue
+    queue_directory = /var/spool/postfix
+    maximal_queue_lifetime = 1d
+    bounce_queue_lifetime = 1d
+
+    # Logging
+    maillog_file = /dev/stdout
+
+    # Miscellaneous
+    biff = no
+    append_dot_mydomain = no
+    recipient_delimiter = +
+    message_size_limit = 26214400

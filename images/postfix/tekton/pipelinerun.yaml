@@ -1,0 +1,33 @@
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  generateName: build-postfix-
+  namespace: ilba-smtp
+spec:
+  pipelineRef:
+    name: build-postfix
+  taskRunTemplate:
+    serviceAccountName: tekton-builder
+    podTemplate:
+      nodeSelector:
+        node-role.kubernetes.io/worker: ""
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: node-role.kubernetes.io/infra
+                    operator: DoesNotExist
+                  - key: node-role.kubernetes.io/storage
+                    operator: DoesNotExist
+                  - key: node-role.kubernetes.io/master
+                    operator: DoesNotExist
+  params:
+    - name: IMAGE
+      value: image-registry.openshift-image-registry.svc:5000/ilba-smtp/postfix:1.0.2
+  workspaces:
+    - name: source
+      configMap:
+        name: postfix-build-context
+  timeouts:
+    pipeline: 30m

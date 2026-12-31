@@ -1,0 +1,29 @@
+FROM docker.io/library/debian:13-slim
+
+LABEL maintainer="ILBA"
+LABEL org.opencontainers.image.title="ILBA SMTP Relay"
+LABEL org.opencontainers.image.description="Postfix SMTP Relay based on Debian 13"
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update \
+    && apt-get dist-upgrade -y \
+    && apt-get install -y --no-install-recommends \
+        postfix \
+        libsasl2-modules \
+        ca-certificates \
+        swaks \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+
+RUN chmod 0755 /usr/local/bin/entrypoint.sh
+
+RUN postconf -e 'maillog_file = /dev/stdout'
+
+EXPOSE 2525/tcp
+
+STOPSIGNAL SIGTERM
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

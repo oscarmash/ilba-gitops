@@ -1,0 +1,98 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: buildah-build-push
+  namespace: ilba-smtp
+spec:
+  description: "Build and push container images to the OKD registry"
+  params:
+    - name: IMAGE
+      type: string
+  workspaces:
+    - name: source
+  results:
+    - name: IMAGE_DIGEST
+      description: Digest of the published image
+    - name: IMAGE_URL
+      description: Published image URL
+  volumes:
+    - name: build-tmp
+      emptyDir: {}
+  steps:
+    - name: build-and-push
+      image: quay.io/buildah/stable:latest
+      workingDir: $(workspaces.source.path)
+      securityContext:
+        privileged: true
+        runAsUser: 0
+      volumeMounts:
+        - name: build-tmp
+          mountPath: /var/tmp
+      env:
+        - name: IMAGE
+          value: $(params.IMAGE)
+        - name: REGISTRY
+          value: image-registry.openshift-image-registry.svc:5000
+        - name: STORAGE_DRIVER
+          value: vfs
+        - name: BUILDAH_ISOLATION
+          value: chroot
+      script: |
+        #!/bin/bash
+        set -euo pipefail
+
+        echo "=== Buildah version ==="
+        buildah version
+
+        echo "=== Preparing build context ==="
+
+        BUILD_CONTEXT=$(mktemp -d /var/tmp/postfix-build.XXXXXX)
+        AUTHFILE=$(mktemp /var/tmp/buildah-auth.XXXXXX)
+
+        trap 'rm -rf "${BUILD_CONTEXT}"; rm -f "${AUTHFILE}"' EXIT
+
+        # Initialize registry authentication file
+        printf '{"auths":{}}\n' > "${AUTHFILE}"
+        chmod 0600 "${AUTHFILE}"
+
+        cp -L Containerfile entrypoint.sh "${BUILD_CONTEXT}/"
+
+        echo "=== Build context contents ==="
+        ls -la "${BUILD_CONTEXT}"
+
+        echo "=== Building image ==="
+
+        buildah bud \
+          --pull=always \
+          --no-cache \
+          --storage-driver=vfs \
+          --isolation=chroot \
+          --format=oci \
+          --file="${BUILD_CONTEXT}/Containerfile" \
+          --tag="${IMAGE}" \
+          "${BUILD_CONTEXT}"
+
+        echo "=== Authenticating against OKD registry ==="
+
+        cat /var/run/secrets/kubernetes.io/serviceaccount/token | \
+          buildah login \
+            --authfile="${AUTHFILE}" \
+            --tls-verify=false \
+            --username=tekton-builder \
+            --password-stdin \
+            "${REGISTRY}"
+
+        echo "=== Pushing image ==="
+
+        buildah push \
+          --storage-driver=vfs \
+          --authfile="${AUTHFILE}" \
+          --tls-verify=false \
+          --digestfile="$(results.IMAGE_DIGEST.path)" \
+          "${IMAGE}" \
+          "docker://${IMAGE}"
+
+        printf '%s' "${IMAGE}" > "$(results.IMAGE_URL.path)"
+
+        echo "=== Image successfully published ==="
+        echo "${IMAGE}"
