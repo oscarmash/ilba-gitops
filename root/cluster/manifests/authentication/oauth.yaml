@@ -1,0 +1,37 @@
+apiVersion: config.openshift.io/v1
+kind: OAuth
+metadata:
+  name: cluster
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  identityProviders:
+    - name: keycloak
+      mappingMethod: claim
+      type: OpenID
+      openID:
+        clientID: okd
+
+        clientSecret:
+          name: okd-oidc
+
+        ca:
+          name: ilba-root-ca
+
+        issuer: https://keycloak.172.26.0.12.nip.io/realms/ilba
+
+        extraScopes:
+          - profile
+          - email
+          - groups
+
+        claims:
+          preferredUsername:
+            - preferred_username
+          name:
+            - name
+          email:
+            - email
+          groups:
+            - groups
