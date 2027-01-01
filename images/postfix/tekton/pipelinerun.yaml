@@ -24,7 +24,7 @@ spec:
                     operator: DoesNotExist
   params:
     - name: IMAGE
-      value: image-registry.openshift-image-registry.svc:5000/ilba-smtp/postfix:1.0.2
+      value: image-registry.openshift-image-registry.svc:5000/ilba-smtp/postfix:1.0.3
   workspaces:
     - name: source
       configMap:
