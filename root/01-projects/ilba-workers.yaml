@@ -16,6 +16,8 @@ spec:
       namespace: ilba-librenms
     - server: https://kubernetes.default.svc
       namespace: ilba-vikunja
+    - server: https://kubernetes.default.svc
+      namespace: ilba-oxidized
 
   clusterResourceWhitelist: []
 

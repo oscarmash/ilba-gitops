@@ -1,0 +1,84 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oxidized
+  namespace: ilba-oxidized
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: oxidized
+  template:
+    metadata:
+      labels:
+        app: oxidized
+    spec:
+      containers:
+        - name: oxidized
+          image: docker.io/oxidized/oxidized:latest
+          command: ["oxidized"]
+          env:
+            - name: OXIDIZED_HOME
+              value: "/var/lib/oxidized"
+            - name: HOME
+              value: "/var/lib/oxidized"
+          ports:
+            - name: http
+              containerPort: 8888
+              protocol: TCP
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/oxidized
+            - name: config
+              mountPath: /var/lib/oxidized/config
+              subPath: config
+              readOnly: true
+            - name: config
+              mountPath: /var/lib/oxidized/router.db
+              subPath: router.db
+              readOnly: true
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: oxidized-data
+        - name: config
+          secret:
+            secretName: oxidized-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: oxidized
+  namespace: ilba-oxidized
+spec:
+  selector:
+    app: oxidized
+  ports:
+    - name: http
+      port: 8888
+      targetPort: 8888
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: oxidized
+  namespace: ilba-oxidized
+spec:
+  host: oxidized.172.26.0.12.nip.io
+  to:
+    kind: Service
+    name: oxidized
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

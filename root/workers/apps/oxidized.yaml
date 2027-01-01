@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ilba-workers-oxidized
+  namespace: ilba-argocd
+spec:
+  project: ilba-workers
+
+  sources:
+    - repoURL: https://github.com/oscarmash/ilba-gitops.git
+      targetRevision: main
+      path: root/workers/manifests/oxidized
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ilba-oxidized
+
+  syncPolicy:
+    syncOptions:
+      - ServerSideApply=true
+      - FailOnSharedResource=true
