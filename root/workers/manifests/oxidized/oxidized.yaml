@@ -76,7 +76,7 @@ spec:
   host: oxidized.172.26.0.12.nip.io
   to:
     kind: Service
-    name: oxidized
+    name: oxidized-oauth2-proxy
   port:
     targetPort: http
   tls:
