@@ -1,0 +1,15 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: goalert
+  namespace: ilba-goalert
+spec:
+  host: goalert.172.26.0.12.nip.io
+  to:
+    kind: Service
+    name: goalert
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

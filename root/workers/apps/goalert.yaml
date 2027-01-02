@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ilba-workers-goalert
+  namespace: ilba-argocd
+spec:
+  project: ilba-workers
+
+  sources:
+    - repoURL: https://github.com/oscarmash/ilba-gitops.git
+      targetRevision: main
+      path: root/workers/manifests/goalert
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ilba-goalert
+
+  syncPolicy:
+    syncOptions:
+      - ServerSideApply=true
+      - FailOnSharedResource=true

@@ -18,6 +18,8 @@ spec:
       namespace: ilba-vikunja
     - server: https://kubernetes.default.svc
       namespace: ilba-oxidized
+    - server: https://kubernetes.default.svc
+      namespace: ilba-goalert
 
   clusterResourceWhitelist: []
 
