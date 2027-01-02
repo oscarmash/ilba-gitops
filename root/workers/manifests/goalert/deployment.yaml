@@ -7,38 +7,51 @@ metadata:
     app: goalert
 spec:
   replicas: 1
+
   selector:
     matchLabels:
       app: goalert
+
   template:
     metadata:
       labels:
         app: goalert
+
     spec:
       securityContext:
         runAsNonRoot: true
         seccompProfile:
           type: RuntimeDefault
+
       containers:
         - name: goalert
           image: docker.io/goalert/goalert:latest
+
           ports:
             - containerPort: 8081
               name: http
+
           env:
             - name: GOALERT_LISTEN
               value: ":8081"
+
             - name: GOALERT_PUBLIC_URL
               value: "https://goalert.172.26.0.12.nip.io"
+
             - name: GOALERT_DB_URL
               valueFrom:
                 secretKeyRef:
                   name: goalert-cnpg-connection
                   key: GOALERT_DB_URL
+
+            - name: SSL_CERT_DIR
+              value: "/etc/ssl/certs:/etc/ilba-ca"
+
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
               drop: ["ALL"]
+
           resources:
             requests:
               cpu: 100m
@@ -46,15 +59,27 @@ spec:
             limits:
               cpu: 500m
               memory: 512Mi
+
           readinessProbe:
             httpGet:
               path: /health
               port: 8081
             initialDelaySeconds: 10
             periodSeconds: 10
+
           livenessProbe:
             httpGet:
               path: /health
               port: 8081
             initialDelaySeconds: 20
             periodSeconds: 20
+
+          volumeMounts:
+            - name: ilba-root-ca
+              mountPath: /etc/ilba-ca
+              readOnly: true
+
+      volumes:
+        - name: ilba-root-ca
+          configMap:
+            name: ilba-root-ca
