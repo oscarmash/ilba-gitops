@@ -6,7 +6,7 @@ metadata:
   labels:
     app: goalert
 spec:
-  replicas: 0
+  replicas: 1
   selector:
     matchLabels:
       app: goalert
@@ -33,7 +33,7 @@ spec:
             - name: GOALERT_DB_URL
               valueFrom:
                 secretKeyRef:
-                  name: goalert-secrets
+                  name: goalert-cnpg-connection
                   key: GOALERT_DB_URL
           securityContext:
             allowPrivilegeEscalation: false
